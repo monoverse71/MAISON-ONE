@@ -1,4 +1,4 @@
-<title>Apon Niketon Holdings</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Apon Niketon Holdings</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Noto+Sans+Bengali:wght@400;600&display=swap">
 <style>
 /* Layout concept: fixed left rail + top identity bar; content is dense, ruled tables on white panels over a cool grey ground.
@@ -653,6 +653,153 @@ input[type=text],input[type=email],input[type=password],input[type=number],input
 }
 @media (max-width:420px){.top5 li{grid-template-columns:22px 34px minmax(0,1fr)}.top5 li b{grid-column:2/-1;text-align:left}}
 @media (max-width:900px){.top-r{flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%;gap:6px;margin-left:auto}}
+
+
+/* ===== C11: Phase 1-6 frontend refinement layer (screen only; documents, print preview and print output are untouched) ===== */
+/* Phase 1: design tokens (additive; existing tokens keep their names and values) */
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;
+  --fs-xs:11.5px;--fs-sm:12.5px;--fs-md:14px;--fs-lg:16px;--fs-xl:20px;--fs-2xl:28px;
+  --ease:cubic-bezier(.2,.7,.2,1);--dur-1:.12s;--dur-2:.2s;
+  --ring:0 0 0 3px rgba(124,58,237,.28);--accent:#7C3AED;--tap:44px;
+  --surface-3:#FAF8FD;
+}
+@media screen{
+  /* readable figures everywhere */
+  .content .num,.tbl td.r,.tbl th.r,.stat-v,.kpi-v,.modal .sumrow,.money .inp{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  /* focus: one consistent, visible ring */
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .inp:focus,input:focus,select:focus,textarea:focus{outline:2px solid transparent;outline-offset:0;border-color:var(--accent);box-shadow:var(--ring)}
+  .skip-link{position:fixed;left:12px;top:-64px;z-index:300;background:#fff;color:#4C1D95;border:2px solid var(--accent);border-radius:var(--r-md);padding:10px 16px;font-weight:600;box-shadow:var(--shadow-pop);transition:top var(--dur-2) var(--ease)}
+  .skip-link:focus{top:12px}
+  /* buttons and controls: press feedback, consistent heights */
+  .btn{min-height:36px;transition:background var(--dur-1),border-color var(--dur-1),box-shadow var(--dur-2),transform var(--dur-1)}
+  .btn-sm{min-height:30px}
+  .btn:active:not(:disabled){transform:translateY(1px) scale(.985)}
+  .btn-primary:focus-visible{box-shadow:var(--ring)}
+  .icon-btn{transition:background var(--dur-1),border-color var(--dur-1),transform var(--dur-1)}
+  .icon-btn:active{transform:scale(.95)}
+  .chip,.seg button,.tabs button{transition:background var(--dur-1),color var(--dur-1),border-color var(--dur-1)}
+  .tabs button[aria-selected="true"]{font-weight:600}
+  .badge{border:1px solid color-mix(in srgb,currentColor 20%,transparent)}
+  /* cards */
+  .card{transition:box-shadow var(--dur-2) var(--ease),border-color var(--dur-2)}
+  .kpi{transition:transform var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease)}
+  .kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow),0 8px 20px rgba(35,20,60,.09)}
+  .card-h{background:linear-gradient(180deg,#fff,var(--surface-3));border-radius:12px 12px 0 0}
+  .ph h1{letter-spacing:-.015em}
+  .ph p{line-height:1.5}
+  .sect-t{color:#5A5470}
+  /* Phase 4: tables */
+  .tbl th .link{transition:color var(--dur-1)}
+  .tbl th .link:hover{color:#4C1D95;text-decoration:none}
+  .tbl th[aria-sort] .link{color:#4C1D95}
+  .tbl tbody tr{transition:background var(--dur-1)}
+  .tbl tbody tr.click:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;background:#FBF9FE}
+  .tbl tfoot td{background:var(--surface-3)}
+  .tbl-foot{background:#FCFBFE;border-radius:0 0 12px 12px}
+  .tbl-foot .epp{color:var(--ink-2)}
+  .tbl-foot .epp .inp{appearance:none;-webkit-appearance:none;padding-right:26px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236A6580' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center}
+  .toolbar{background:#FCFBFE}
+  /* forms */
+  .field>label,.lbl{letter-spacing:.01em}
+  .inp{transition:border-color var(--dur-1),box-shadow var(--dur-2)}
+  .inp:hover:not(:disabled):not(:focus){border-color:#BDB5D1}
+  .inp[aria-invalid="true"]{border-color:var(--bad);background:#FFFAFA}
+  .inp[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(185,28,28,.22)}
+  .err{display:flex;gap:6px;align-items:flex-start;font-weight:500}
+  .err::before{content:"!";flex:none;display:grid;place-items:center;width:15px;height:15px;margin-top:1px;border-radius:50%;background:var(--bad);color:#fff;font-size:10px;font-weight:700}
+  select.inp{cursor:pointer}
+  input[type=checkbox],input[type=radio]{accent-color:#6B21A8}
+  /* modals */
+  .modal-h{background:linear-gradient(180deg,#fff,var(--surface-3));border-radius:14px 14px 0 0}
+  .modal-f{border-radius:0 0 14px 14px;background:var(--surface-3)}
+  .icon-btn[aria-label="Close"]:hover{background:var(--bad-bg);border-color:#F3B4B4;color:var(--bad)}
+  /* notifications */
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+  .toast{animation:toastIn .22s var(--ease);background:#fff}
+  .toast.success{background:linear-gradient(90deg,var(--ok-bg),#fff 42%)}
+  .toast.error{background:linear-gradient(90deg,var(--bad-bg),#fff 42%)}
+  .toast.warn,.toast.warning{border-left-color:var(--warn);background:linear-gradient(90deg,var(--warn-bg),#fff 42%)}
+  .toast.info{background:linear-gradient(90deg,var(--info-bg),#fff 42%)}
+  .toast>svg{flex:none;margin-top:1px}
+  .toast.success>svg{color:var(--ok)}.toast.error>svg{color:var(--bad)}.toast.info>svg{color:var(--primary)}
+  /* empty and loading states */
+  .empty{padding:48px 20px}
+  .empty>svg{box-sizing:content-box;padding:14px;border-radius:50%;background:var(--primary-soft);color:#6B21A8;margin-bottom:4px}
+  .empty b{font-size:15px}
+  .skel{background:linear-gradient(90deg,#F1EEF7,#E6E1F0,#F1EEF7);background-size:200% 100%}
+  /* units, uploads, lightbox feedback */
+  .ucard{transition:transform var(--dur-2) var(--ease),box-shadow var(--dur-2),border-color var(--dur-1)}
+  .ucard:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(35,20,60,.10)}
+  .ucard:active{transform:none}
+  .slot{transition:border-color var(--dur-1),background var(--dur-1),box-shadow var(--dur-2),transform var(--dur-2)}
+  .slot:hover{border-color:var(--line-2);box-shadow:var(--shadow)}
+  .slot.drag{outline:2px dashed var(--accent);outline-offset:-2px;transform:scale(1.015)}
+  .thumb{transition:transform var(--dur-2) var(--ease),box-shadow var(--dur-2)}
+  .thumb:hover{box-shadow:0 6px 16px rgba(35,20,60,.16)}
+  /* large desktop */
+  @media (min-width:1700px){.content{max-width:1640px}}
+}
+@media screen and (forced-colors:active){
+  .badge,.btn,.chip,.card,.ucard{border:1px solid ButtonText}
+  .nav button[aria-current="page"],.tabs button[aria-selected="true"]{outline:2px solid Highlight}
+}
+/* Phase 2/4: touch devices get comfortable targets and no iOS focus-zoom */
+@media screen and (pointer:coarse){
+  .btn,.icon-btn,.chip,.seg button,.tabs button,.pop-i,.bottom-nav button{min-height:var(--tap)}
+  .btn-sm{min-height:40px}
+  .icon-btn{width:var(--tap);height:var(--tap)}
+  .inp,input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],select,textarea{font-size:16px;min-height:var(--tap)}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px}
+  .tbl td{padding-top:14px;padding-bottom:14px}
+}
+/* Phase 2: phones */
+@media screen and (max-width:900px){
+  .bottom-nav button{position:relative;transition:color var(--dur-1)}
+  .bottom-nav button[aria-current="page"]{color:#5B21B6;font-weight:600}
+  .bottom-nav button[aria-current="page"]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:#6B21A8}
+  .toasts{bottom:calc(72px + env(safe-area-inset-bottom,0px));left:16px;right:16px;max-width:none}
+}
+@media screen and (max-width:640px){
+  .ph{align-items:flex-start}
+  .ph-actions{width:100%}.ph-actions .btn{flex:1 1 auto}
+  .card-h{padding:12px 14px}
+  .card-b{padding:14px}
+  .tbl-foot{padding:10px 14px;flex-direction:column;align-items:stretch}
+  .tbl-foot .epp{margin-left:0;justify-content:space-between}
+  .tbl-foot .chips{justify-content:space-between}
+  /* modals become bottom sheets with their own scroll area */
+  .ov{padding:0;align-items:flex-end;overflow:hidden}
+  .modal,.modal.wide,.modal.narrow{max-width:none;margin:0;max-height:94vh;max-height:94dvh;border-radius:16px 16px 0 0;animation:sheetIn .26s var(--ease)}
+  .modal-h{flex:none;border-radius:16px 16px 0 0;padding:14px 16px}
+  .modal-b{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px}
+  .modal-f{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));border-radius:0}
+  .modal-f .btn{flex:1 1 auto}
+  .pv-bar{padding:8px 12px}.pv-scroll{padding:8px}
+  .lb-bar{padding:10px 12px}
+  /* tables become stacked cards; column sorting stays available as chips above the list */
+  .tbl-wrap.tbl-wrap-stack{overflow-x:visible}
+  table.tbl-stack,.tbl-stack tbody,.tbl-stack tfoot,.tbl-stack tr{display:block;width:100%}
+  .tbl-stack thead{display:block;background:var(--surface-3);border-bottom:1px solid var(--line)}
+  .tbl-stack thead tr{display:flex;flex-wrap:wrap;gap:6px 8px;padding:10px 14px;align-items:center}
+  .tbl-stack th{display:none;position:static;padding:0;border:0;background:none;text-transform:none;letter-spacing:0;font-size:12px}
+  .tbl-stack th.th-sort,.tbl-stack th.th-keep{display:block}
+  .tbl-stack th .link{border:1px solid var(--line-2);border-radius:999px;padding:5px 12px;background:#fff;font-size:12px!important;font-weight:550!important;min-height:32px}
+  .tbl-stack th[aria-sort] .link{border-color:var(--accent);background:var(--primary-soft)}
+  .tbl-stack tbody tr{padding:8px 0;border-bottom:1px solid var(--line)}
+  .tbl-stack tbody tr:last-child{border-bottom:0}
+  .tbl-stack td{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:7px 14px;border:0;text-align:right}
+  .tbl-stack td[data-label]::before{content:attr(data-label);flex:none;color:var(--ink-3);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;text-align:left}
+  .tbl-stack td .cell-name{min-width:0;text-align:left}
+  .tbl-stack td:empty{display:none}
+  .tbl-stack tfoot tr{background:var(--surface-3);border-top:1px solid var(--line);padding:8px 0}
+  .tbl-stack tbody tr:hover td{background:none}
+  .tbl-stack tbody tr.click:active{background:var(--primary-soft)}
+}
+@keyframes sheetIn{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast,.modal,.skip-link,.kpi,.ucard,.slot,.thumb{animation:none!important;transition:none!important}.kpi:hover,.ucard:hover{transform:none}}
 
 .revnote{margin-top:6px}.revpill{background:#FEF3C7;color:#92400E;font-size:10px;padding:1px 6px;border-radius:999px}.dnote.revnote{font-size:8pt;border-top:1px dashed #D1D5DB;padding-top:3px;margin-top:4px}
 </style>
@@ -4001,8 +4148,8 @@ ${_}`}var A=class extends Error{constructor({message:e,code:t,cause:s,name:n}){v
   }
   function Field({ label, err, hint, req, full, children }) {
     const id = useId();
-    const child = React.isValidElement(children) ? React.cloneElement(children, { id: children.props.id || id, "aria-invalid": err ? "true" : void 0, "aria-describedby": err ? id + "-e" : void 0 }) : children;
-    return /* @__PURE__ */ React.createElement("div", { className: "field" + (full ? " full" : "") }, /* @__PURE__ */ React.createElement("label", { htmlFor: children.props && children.props.id || id }, label, req && /* @__PURE__ */ React.createElement("span", { className: "req" }, " *")), child, err && /* @__PURE__ */ React.createElement("span", { className: "err", id: id + "-e" }, err), !err && hint && /* @__PURE__ */ React.createElement("span", { className: "hint" }, hint));
+    const child = React.isValidElement(children) ? React.cloneElement(children, { id: children.props.id || id, "aria-invalid": err ? "true" : void 0, "aria-describedby": err ? id + "-e" : hint ? id + "-h" : void 0 }) : children;
+    return /* @__PURE__ */ React.createElement("div", { className: "field" + (full ? " full" : "") }, /* @__PURE__ */ React.createElement("label", { htmlFor: children.props && children.props.id || id }, label, req && /* @__PURE__ */ React.createElement("span", { className: "req" }, " *")), child, err && /* @__PURE__ */ React.createElement("span", { className: "err", id: id + "-e", role: "alert" }, err), !err && hint && /* @__PURE__ */ React.createElement("span", { className: "hint", id: id + "-h" }, hint));
   }
   function Money({ value, onChange, ...rest }) {
     return /* @__PURE__ */ React.createElement("div", { className: "money" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "৳"), /* @__PURE__ */ React.createElement("input", { className: "inp", type: "number", inputMode: "decimal", min: "0", step: "any", value, onChange: (e) => onChange(e.target.value), ...rest }));
@@ -4157,9 +4304,9 @@ ${_}`}var A=class extends Error{constructor({message:e,code:t,cause:s,name:n}){v
     const view = pageSize ? sorted.slice(cur * pageSize, (cur + 1) * pageSize) : sorted;
     if (!rows.length) return /* @__PURE__ */ React.createElement(Empty, { ...empty || { title: "Nothing to show", text: "No records match." } });
     const rk = rowKey || "id";
-    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "tbl-wrap" }, /* @__PURE__ */ React.createElement("table", { className: "tbl" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, cols.map((c) => /* @__PURE__ */ React.createElement("th", { key: c.key, className: c.align === "r" ? "r" : "", "aria-sort": sort && sort.key === c.key ? sort.dir > 0 ? "ascending" : "descending" : void 0 }, c.noSort || c.key === "actions" ? c.label : /* @__PURE__ */ React.createElement("button", { type: "button", className: "link", style: { color: "inherit", font: "inherit", textTransform: "inherit", letterSpacing: "inherit", fontWeight: 600 }, onClick: () => setSort((s) => s && s.key === c.key ? s.dir > 0 ? { key: c.key, dir: -1 } : null : { key: c.key, dir: 1 }) }, c.label, sort && sort.key === c.key ? sort.dir > 0 ? " ↑" : " ↓" : ""))))), /* @__PURE__ */ React.createElement("tbody", null, view.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r[rk], className: (onRowClick ? "click " : "") + (rowClass ? rowClass(r) : ""), tabIndex: onRowClick ? 0 : void 0, onClick: onRowClick ? () => onRowClick(r) : void 0, onKeyDown: onRowClick ? (e) => {
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "tbl-wrap tbl-wrap-stack" }, /* @__PURE__ */ React.createElement("table", { className: "tbl tbl-stack" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, cols.map((c) => /* @__PURE__ */ React.createElement("th", { key: c.key, scope: "col", className: (c.align === "r" ? "r" : "") + (!(c.noSort || c.key === "actions") ? " th-sort" : typeof c.label !== "string" ? " th-keep" : ""), "aria-sort": sort && sort.key === c.key ? sort.dir > 0 ? "ascending" : "descending" : void 0 }, c.noSort || c.key === "actions" ? c.label : /* @__PURE__ */ React.createElement("button", { type: "button", className: "link", style: { color: "inherit", font: "inherit", textTransform: "inherit", letterSpacing: "inherit", fontWeight: 600 }, onClick: () => setSort((s) => s && s.key === c.key ? s.dir > 0 ? { key: c.key, dir: -1 } : null : { key: c.key, dir: 1 }) }, c.label, sort && sort.key === c.key ? sort.dir > 0 ? " ↑" : " ↓" : ""))))), /* @__PURE__ */ React.createElement("tbody", null, view.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r[rk], className: (onRowClick ? "click " : "") + (rowClass ? rowClass(r) : ""), tabIndex: onRowClick ? 0 : void 0, onClick: onRowClick ? () => onRowClick(r) : void 0, onKeyDown: onRowClick ? (e) => {
       if (e.key === "Enter") onRowClick(r);
-    } : void 0 }, cols.map((c) => /* @__PURE__ */ React.createElement("td", { key: c.key, className: c.align === "r" ? "r" : "" }, c.render ? c.render(r) : r[c.key]))))), foot && /* @__PURE__ */ React.createElement("tfoot", null, /* @__PURE__ */ React.createElement("tr", null, cols.map((c, i) => /* @__PURE__ */ React.createElement("td", { key: c.key, className: c.align === "r" ? "r" : "" }, foot[c.key] != null ? foot[c.key] : i === 0 ? "Total" : "")))))), /* @__PURE__ */ React.createElement("div", { className: "tbl-foot" }, /* @__PURE__ */ React.createElement("span", null, summary || (pageSize ? "Showing " + (cur * pageSize + 1) + "–" + Math.min(sorted.length, (cur + 1) * pageSize) + " of " + sorted.length : sorted.length + " rows")), pageSizes && pageSize0 && /* @__PURE__ */ React.createElement("label", { className: "epp" }, /* @__PURE__ */ React.createElement("span", null, "Entries per page"), /* @__PURE__ */ React.createElement("select", { className: "inp", "data-testid": "entries-per-page", "aria-label": "Entries per page", value: pageSize, onChange: (e) => {
+    } : void 0 }, cols.map((c) => /* @__PURE__ */ React.createElement("td", { key: c.key, className: c.align === "r" ? "r" : "", "data-label": typeof c.label === "string" ? c.label : void 0 }, c.render ? c.render(r) : r[c.key]))))), foot && /* @__PURE__ */ React.createElement("tfoot", null, /* @__PURE__ */ React.createElement("tr", null, cols.map((c, i) => /* @__PURE__ */ React.createElement("td", { key: c.key, className: c.align === "r" ? "r" : "", "data-label": typeof c.label === "string" ? c.label : void 0 }, foot[c.key] != null ? foot[c.key] : i === 0 ? "Total" : "")))))), /* @__PURE__ */ React.createElement("div", { className: "tbl-foot" }, /* @__PURE__ */ React.createElement("span", { "aria-live": "polite" }, summary || (pageSize ? "Showing " + (cur * pageSize + 1) + "–" + Math.min(sorted.length, (cur + 1) * pageSize) + " of " + sorted.length : sorted.length + " rows")), pageSizes && pageSize0 && /* @__PURE__ */ React.createElement("label", { className: "epp" }, /* @__PURE__ */ React.createElement("span", null, "Entries per page"), /* @__PURE__ */ React.createElement("select", { className: "inp", "data-testid": "entries-per-page", "aria-label": "Entries per page", value: pageSize, onChange: (e) => {
       setSizeSel(Number(e.target.value));
       setPage(0);
     } }, pageSizes.map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }, n)))), pages > 1 && /* @__PURE__ */ React.createElement("span", { className: "chips" }, /* @__PURE__ */ React.createElement(Btn, { size: "sm", disabled: cur === 0, onClick: () => setPage(cur - 1) }, "Previous"), /* @__PURE__ */ React.createElement("span", null, "Page ", cur + 1, " of ", pages), /* @__PURE__ */ React.createElement(Btn, { size: "sm", disabled: cur >= pages - 1, onClick: () => setPage(cur + 1) }, "Next"))));
@@ -7465,13 +7612,19 @@ PRINT_DOCS.shList = {
     if (!user) return /* @__PURE__ */ React.createElement(AuthScreen, null, /* @__PURE__ */ React.createElement("h1", null, "Profile not found"), /* @__PURE__ */ React.createElement("p", { className: "muted" }, "Your sign-in is valid but your profile was not in the loaded data. Sign out and try again, or contact the project owner."), /* @__PURE__ */ React.createElement(Btn, { variant: "primary", onClick: () => auth.signOut() }, "Sign out"));
     const st2 = db.settings[0], Page = (route.name === "audit" && !can(user, "seeRoles") ? DashboardPage : PAGES[route.name]) || DashboardPage, active = route.name === "audit" && !can(user, "seeRoles") ? "dashboard" : route.name === "profile" ? "shareholders" : route.name === "customer" ? "customers" : route.name;
     const bottom = [{ id: "dashboard", label: "Home", icon: "dashboard" }, { id: "shareholders", label: "People", icon: "users" }, { id: "sales", label: "Sales", icon: "tag" }, { id: "payments", label: "Payments", icon: "card" }];
-    return /* @__PURE__ */ React.createElement(AppCtx.Provider, { value: ctx }, /* @__PURE__ */ React.createElement("div", { className: "shell" }, drawer && /* @__PURE__ */ React.createElement("div", { className: "scrim", onClick: () => setDrawer(false) }), /* @__PURE__ */ React.createElement("aside", { className: "side" + (drawer ? " open" : ""), "aria-label": "Main navigation" }, /* @__PURE__ */ React.createElement("div", { className: "brand" }, /* @__PURE__ */ React.createElement(BrandLogo, { height: 54, chip: true }), /* @__PURE__ */ React.createElement("div", { className: "brand-co" }, st2.company_name), /* @__PURE__ */ React.createElement("div", { className: "brand-sys" }, APP_CONFIG.systemName), /* @__PURE__ */ React.createElement("div", { className: "brand-proj" }, st2.project_name)), /* @__PURE__ */ React.createElement("nav", { className: "nav" }, NAV.filter((n) => (!n.prodOnly || auth) && (!n.omOnly || db.omCap && db.omView !== "pa") && (n.id !== "audit" || can(user, "seeRoles"))).map((n) => /* @__PURE__ */ React.createElement(Fragment, { key: n.id }, n.id === "audit" && /* @__PURE__ */ React.createElement("div", { className: "nav-sep" }), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-current": active === n.id ? "page" : void 0, onClick: () => go(n.id) }, /* @__PURE__ */ React.createElement("span", { className: "nav-ic", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Icon, { n: n.icon, size: 19 })), /* @__PURE__ */ React.createElement("span", { className: "nav-t" }, n.label))))), (!auth || can(user, "seeRoles")) && /* @__PURE__ */ React.createElement("div", { className: "side-foot" }, /* @__PURE__ */ React.createElement("div", null, "Storage · ", repo.kind))), /* @__PURE__ */ React.createElement("div", { className: "main" }, /* @__PURE__ */ React.createElement("header", { className: "top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn menu-btn", "aria-label": "Open menu", onClick: () => setDrawer(true) }, /* @__PURE__ */ React.createElement(Icon, { n: "menu" })), /* @__PURE__ */ React.createElement("div", { className: "proj" }, /* @__PURE__ */ React.createElement("small", null, st2.company_name), /* @__PURE__ */ React.createElement("b", null, st2.project_name)), /* @__PURE__ */ React.createElement(GlobalSearch, null), /* @__PURE__ */ React.createElement("div", { className: "top-r" }, /* @__PURE__ */ React.createElement(OmViewBar, null), /* @__PURE__ */ React.createElement(NotificationsMenu, null), /* @__PURE__ */ React.createElement(UserMenu, null))), /* @__PURE__ */ React.createElement("main", { className: "content", id: "main" }, /* @__PURE__ */ React.createElement(OmBanner, null), /* @__PURE__ */ React.createElement(OmRoleWatch, null), /* @__PURE__ */ React.createElement(Boundary, { resetKey: route.name + route.nonce }, /* @__PURE__ */ React.createElement(Page, { key: route.name + route.nonce, ...route.params }))))), /* @__PURE__ */ React.createElement("nav", { className: "bottom-nav", "aria-label": "Quick navigation" }, bottom.map((n) => /* @__PURE__ */ React.createElement("button", { key: n.id, type: "button", "aria-current": active === n.id ? "page" : void 0, onClick: () => go(n.id) }, /* @__PURE__ */ React.createElement(Icon, { n: n.icon, size: 20 }), n.label)), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setDrawer(true) }, /* @__PURE__ */ React.createElement(Icon, { n: "menu", size: 20 }), "More")), modals.map((m) => {
+    return /* @__PURE__ */ React.createElement(AppCtx.Provider, { value: ctx }, /* @__PURE__ */ React.createElement("div", { className: "shell" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "skip-link", onClick: () => {
+      const m = document.getElementById("main");
+      if (m) {
+        m.setAttribute("tabindex", "-1");
+        m.focus();
+      }
+    } }, "Skip to main content"), drawer && /* @__PURE__ */ React.createElement("div", { className: "scrim", onClick: () => setDrawer(false) }), /* @__PURE__ */ React.createElement("aside", { className: "side" + (drawer ? " open" : ""), "aria-label": "Main navigation" }, /* @__PURE__ */ React.createElement("div", { className: "brand" }, /* @__PURE__ */ React.createElement(BrandLogo, { height: 54, chip: true }), /* @__PURE__ */ React.createElement("div", { className: "brand-co" }, st2.company_name), /* @__PURE__ */ React.createElement("div", { className: "brand-sys" }, APP_CONFIG.systemName), /* @__PURE__ */ React.createElement("div", { className: "brand-proj" }, st2.project_name)), /* @__PURE__ */ React.createElement("nav", { className: "nav" }, NAV.filter((n) => (!n.prodOnly || auth) && (!n.omOnly || db.omCap && db.omView !== "pa") && (n.id !== "audit" || can(user, "seeRoles"))).map((n) => /* @__PURE__ */ React.createElement(Fragment, { key: n.id }, n.id === "audit" && /* @__PURE__ */ React.createElement("div", { className: "nav-sep" }), /* @__PURE__ */ React.createElement("button", { type: "button", "aria-current": active === n.id ? "page" : void 0, onClick: () => go(n.id) }, /* @__PURE__ */ React.createElement("span", { className: "nav-ic", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement(Icon, { n: n.icon, size: 19 })), /* @__PURE__ */ React.createElement("span", { className: "nav-t" }, n.label))))), (!auth || can(user, "seeRoles")) && /* @__PURE__ */ React.createElement("div", { className: "side-foot" }, /* @__PURE__ */ React.createElement("div", null, "Storage · ", repo.kind))), /* @__PURE__ */ React.createElement("div", { className: "main" }, /* @__PURE__ */ React.createElement("header", { className: "top" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "icon-btn menu-btn", "aria-label": "Open menu", onClick: () => setDrawer(true) }, /* @__PURE__ */ React.createElement(Icon, { n: "menu" })), /* @__PURE__ */ React.createElement("div", { className: "proj" }, /* @__PURE__ */ React.createElement("small", null, st2.company_name), /* @__PURE__ */ React.createElement("b", null, st2.project_name)), /* @__PURE__ */ React.createElement(GlobalSearch, null), /* @__PURE__ */ React.createElement("div", { className: "top-r" }, /* @__PURE__ */ React.createElement(OmViewBar, null), /* @__PURE__ */ React.createElement(NotificationsMenu, null), /* @__PURE__ */ React.createElement(UserMenu, null))), /* @__PURE__ */ React.createElement("main", { className: "content", id: "main" }, /* @__PURE__ */ React.createElement(OmBanner, null), /* @__PURE__ */ React.createElement(OmRoleWatch, null), /* @__PURE__ */ React.createElement(Boundary, { resetKey: route.name + route.nonce }, /* @__PURE__ */ React.createElement(Page, { key: route.name + route.nonce, ...route.params }))))), /* @__PURE__ */ React.createElement("nav", { className: "bottom-nav", "aria-label": "Quick navigation" }, bottom.map((n) => /* @__PURE__ */ React.createElement("button", { key: n.id, type: "button", "aria-current": active === n.id ? "page" : void 0, onClick: () => go(n.id) }, /* @__PURE__ */ React.createElement(Icon, { n: n.icon, size: 20 }), n.label)), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setDrawer(true) }, /* @__PURE__ */ React.createElement(Icon, { n: "menu", size: 20 }), "More")), modals.map((m) => {
       const C = MODAL_REGISTRY[m.name];
       return C ? /* @__PURE__ */ React.createElement(C, { key: m.id, ...m.props, onClose: () => setModals((x) => x.filter((y) => y.id !== m.id)) }) : null;
     }), conf && /* @__PURE__ */ React.createElement(ConfirmHost, { state: conf, onDone: (r) => {
       conf.res(r);
       setConf(null);
-    } }), /* @__PURE__ */ React.createElement("div", { className: "toasts", role: "status", "aria-live": "polite" }, toasts.map((t) => /* @__PURE__ */ React.createElement("div", { key: t.id, className: "toast " + t.kind }, /* @__PURE__ */ React.createElement(Icon, { n: t.kind === "error" ? "alert" : t.kind === "success" ? "check" : "info", size: 17 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("b", null, t.title), t.text && /* @__PURE__ */ React.createElement("span", null, t.text))))));
+    } }), /* @__PURE__ */ React.createElement("div", { className: "toasts", role: "status", "aria-live": "polite" }, toasts.map((t) => /* @__PURE__ */ React.createElement("div", { key: t.id, className: "toast " + t.kind }, /* @__PURE__ */ React.createElement(Icon, { n: t.kind === "error" || t.kind === "warn" || t.kind === "warning" ? "alert" : t.kind === "success" ? "check" : "info", size: 17 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("b", null, t.title), t.text && /* @__PURE__ */ React.createElement("span", null, t.text))))));
   }
   function AuthScreen({ children }) {
     return /* @__PURE__ */ React.createElement("div", { className: "auth-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "card auth-card" }, /* @__PURE__ */ React.createElement("div", { className: "auth-brand" }, /* @__PURE__ */ React.createElement(BrandLogo, { height: 54, chip: true }), /* @__PURE__ */ React.createElement("div", { className: "brand-co" }, APP_CONFIG.companyName), /* @__PURE__ */ React.createElement("div", { className: "brand-sys" }, APP_CONFIG.systemName)), children));
